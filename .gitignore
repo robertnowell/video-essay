@@ -14,3 +14,5 @@ dist/
 # Plugin
 episodes/
 client_secrets.json
+# OAuth tokens (user state — belongs in $CLAUDE_PLUGIN_DATA or $HOME)
+.youtube_token.json
