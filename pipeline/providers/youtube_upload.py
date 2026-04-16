@@ -31,7 +31,28 @@ SCOPES = [
 ]
 
 PIPELINE_DIR = Path(__file__).resolve().parents[1]
-TOKEN_PATH = PIPELINE_DIR / ".youtube_token.json"
+
+
+def _token_path() -> Path:
+    """Resolve where the YouTube OAuth token is cached.
+
+    Plugin install: $CLAUDE_PLUGIN_DATA/.youtube_token.json (survives plugin updates).
+    Standalone dev: ~/.youtube_token.json (matches doctor.py).
+    Legacy:         pipeline/.youtube_token.json — used only if already present
+                    and neither of the above exists yet.
+    """
+    import os as _os
+    plugin_data = _os.environ.get("CLAUDE_PLUGIN_DATA")
+    if plugin_data:
+        return Path(plugin_data) / ".youtube_token.json"
+    home_token = Path.home() / ".youtube_token.json"
+    legacy_token = PIPELINE_DIR / ".youtube_token.json"
+    if legacy_token.exists() and not home_token.exists():
+        return legacy_token
+    return home_token
+
+
+TOKEN_PATH = _token_path()
 
 # Embedded OAuth client for desktop app (not secret per Google's docs).
 # Quota project: video-essays-yt (PROJECT_NUMBER_REDACTED).

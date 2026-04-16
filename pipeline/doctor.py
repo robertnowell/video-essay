@@ -34,7 +34,21 @@ CHROME_PATHS = [
 ]
 CHROME_FIX = "install Chrome from https://www.google.com/chrome/ (headless HTML→PNG for Stage 5c images)"
 
-YOUTUBE_TOKEN_PATH = Path.home() / ".youtube_token.json"
+def _youtube_token_path() -> Path:
+    """Resolve YouTube token path — mirrors providers/youtube_upload.py::_token_path()."""
+    import os as _os
+    plugin_data = _os.environ.get("CLAUDE_PLUGIN_DATA")
+    if plugin_data:
+        return Path(plugin_data) / ".youtube_token.json"
+    home_token = Path.home() / ".youtube_token.json"
+    pipeline_dir = Path(__file__).resolve().parent
+    legacy_token = pipeline_dir / ".youtube_token.json"
+    if legacy_token.exists() and not home_token.exists():
+        return legacy_token
+    return home_token
+
+
+YOUTUBE_TOKEN_PATH = _youtube_token_path()
 
 
 def check_chrome() -> tuple[bool, str]:
