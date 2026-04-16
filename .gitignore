@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Plugin
+episodes/
+client_secrets.json

@@ -1,0 +1,63 @@
+{
+  "name": "video-essay",
+  "version": "0.1.0",
+  "description": "Shorts-first video essay pipeline: three shorts enter, one wins at 24h, becomes a 10-minute long-form. Handles research, TTS, image gen, caption burn-in, multi-platform publishing, and retention-aware judging.",
+  "author": {
+    "name": "Robert Nowell"
+  },
+  "homepage": "https://github.com/robertnowell/video-essay",
+  "repository": "https://github.com/robertnowell/video-essay",
+  "license": "MIT",
+  "keywords": ["video", "youtube", "tiktok", "shorts", "content-pipeline", "ai"],
+  "userConfig": {
+    "EPISODES_DIR": {
+      "title": "Episodes directory",
+      "description": "Absolute path where per-episode folders live. Existing users: ~/Projects/video-essays/episodes. Fresh users: ~/video-essays/episodes works. Directory will be created if missing.",
+      "type": "string",
+      "sensitive": false,
+      "required": true
+    },
+    "ZAPCAP_API_KEY": {
+      "title": "ZapCap API Key",
+      "description": "Animated caption burn-in for shorts. Get from https://app.zapcap.ai (Settings → API Keys). Bible Commandment 3 — shorts without burned captions lose ~50% retention on mute-default platforms.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    },
+    "ELEVENLABS_API_KEY": {
+      "title": "ElevenLabs API Key",
+      "description": "Default TTS provider for narration. Get from https://elevenlabs.io (Profile → API Keys). A key scoped to text_to_speech is sufficient.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    },
+    "GEMINI_API_KEY": {
+      "title": "Gemini API Key",
+      "description": "Default image + thumbnail provider (Gemini 2.5 Flash Image / nano-banana-pro). Get from https://aistudio.google.com/apikey.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    },
+    "OPENAI_API_KEY": {
+      "title": "OpenAI API Key",
+      "description": "Fallback TTS and image provider. Get from https://platform.openai.com/api-keys. Only needed when you set tts_provider=openai or image_provider=openai in config.toml.",
+      "type": "string",
+      "sensitive": true,
+      "required": false
+    },
+    "UPLOADPOST_API_KEY": {
+      "title": "Upload-Post API Key",
+      "description": "Publishes shorts to Instagram Reels + TikTok in one call, pulls analytics. Get from https://upload-post.com (Account → API Keys). Long-lived JWT.",
+      "type": "string",
+      "sensitive": true,
+      "required": true
+    },
+    "UPLOADPOST_USER": {
+      "title": "Upload-Post user slug",
+      "description": "Your Upload-Post account slug (e.g. 'mktg', 'personal'). Identifies which linked account to post as.",
+      "type": "string",
+      "sensitive": false,
+      "required": true
+    }
+  }
+}

@@ -1,0 +1,107 @@
+# video-essays pipeline config
+# Edit before first run.
+
+[paths]
+# All paths relative to ~/Projects/video-essays/
+episodes_dir = "episodes"
+references_dir = "references"
+
+[script]
+target_length_minutes = 10
+target_words = 1500
+wpm = 150
+
+[audio.elevenlabs]
+# Default voice (used when a script's frontmatter doesn't specify `voice:`).
+# Per-episode override: add `voice: <name>` to the script frontmatter,
+# matching one of the keys in [audio.elevenlabs.voices] below.
+voice_id = "LZAcK8Cx5QjdQhfBsJQZ"  # alias: british_female
+model = "eleven_multilingual_v2"
+# Voice settings tune expressiveness
+stability = 0.50         # 0.0-1.0, lower = more expressive, higher = more consistent
+similarity_boost = 0.75  # 0.0-1.0, fidelity to original voice
+style = 0.35             # 0.0-1.0, exaggeration of delivery
+use_speaker_boost = true
+
+# Named voices registry — refer to these by key from script frontmatter.
+# Add new voices here as you save them; never paste raw IDs in scripts.
+[audio.elevenlabs.voices]
+british_female = "LZAcK8Cx5QjdQhfBsJQZ"  # weird-cats 002 onward, default narrator
+dean_martin    = "d9tzkwmOSCqZGcUH4clQ"  # saved 2026-04-15 — old-male crooner drawl
+# Library defaults (uncomment to register):
+# adam      = "JBFqnCBsd6RMkjVDRZzb"  # deep male, classic audiobook
+# brian     = "nPczCjzI2devNBz1zQrb"  # warm male, narrator
+# charlie   = "IKne3meq5aSn9XLyUdCD"  # casual natural male
+# daniel    = "onwK4e9ZLuTAKqWW03F9"  # authoritative male, British
+# rachel    = "21m00Tcm4TlvDq8ikWAM"  # warm female
+
+[audio.openai]
+# Fallback TTS (OPENAI_API_KEY already set in shell)
+voice = "onyx"           # alloy / echo / fable / onyx / nova / shimmer
+model = "tts-1-hd"
+
+[image.gemini]
+# nano-banana-pro = Gemini 2.5 Flash Image (graduated from preview)
+# https://ai.google.dev/gemini-api/docs/image-generation
+# Also available: gemini-3-pro-image-preview (higher quality, higher cost),
+# gemini-3.1-flash-image-preview (newest, preview), imagen-4.0-generate-001 (uses predict API).
+model = "gemini-2.5-flash-image"
+# Global style suffix appended to every image prompt
+aspect_ratio = "16:9"
+
+[image.openai]
+# Fallback image generator
+model = "dall-e-3"
+size = "1792x1024"
+quality = "standard"
+
+# === Visual style presets ===
+# Episode 001 will A/B test all four. Winner becomes the default.
+# generate_images.py --compare runs all four; --style-preset <name> runs one.
+
+[style_presets.editorial_illustration]
+description = "New Yorker spot illustration, muted, grainy paper"
+prompt_suffix = "muted editorial illustration, flat palette, grainy paper texture, New Yorker spot illustration style, single focal subject, understated composition, restrained color, no text"
+
+[style_presets.archival_collage]
+description = "Museum archive, sepia, cut-paper, document aesthetic"
+prompt_suffix = "aged museum archive collage, sepia and faded blue tones, cut-paper composition with subtle handwritten notations, 19th century document aesthetic, soft vignette, no text"
+
+[style_presets.cinematic_photoreal]
+description = "Mid-budget documentary still, 35mm grain"
+prompt_suffix = "cinematic documentary still, shallow depth of field, 35mm film grain, desaturated palette, natural light, deliberate composition, no text"
+
+[style_presets.minimalist_graphic]
+description = "Bauhaus-adjacent flat editorial graphic"
+prompt_suffix = "Bauhaus-adjacent editorial graphic, flat geometric shapes, 3-4 color palette, bold composition, high negative space, precise line work, no text"
+
+[video]
+fps = 30
+resolution = "1920x1080"
+codec = "libx264"
+crf = 18
+audio_codec = "aac"
+audio_bitrate = "192k"
+# Ken Burns pan/zoom over stills
+ken_burns_zoom_rate = 0.0005
+ken_burns_duration_per_image_seconds = 5.0
+fade_duration = 0.3
+
+[thumbnail]
+# Nano-banana-pro output for thumbnail generation
+resolution = "1280x720"
+variants_per_prompt = 3
+
+[short_form]
+target_length_seconds = 50
+target_words = 125
+resolution = "1080x1920"
+aspect_ratio = "9:16"
+ken_burns_zoom_rate = 0.001    # faster zoom for short attention spans
+fade_duration = 0.2
+
+[youtube]
+category_id = "27"           # 27 = Education
+default_privacy = "private"  # private | unlisted | public
+default_language = "en"
+tags = ["video essay", "science", "explainer"]

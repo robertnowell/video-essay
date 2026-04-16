@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+VENV="${VE_VENV:-${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/data/video-essay}/venv}"
+ROOT="${VE_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}}"
+exec "$VENV/bin/python" "$ROOT/pipeline/doctor.py" "$@"

@@ -1,0 +1,48 @@
+[project]
+name = "video-essay"
+version = "0.1.0"
+description = "Shorts-first video essay pipeline: 3 shorts enter, one wins at 24h, becomes a 10-minute long-form."
+requires-python = ">=3.12"
+dependencies = [
+    "elevenlabs>=1.0.0",
+    "google-genai>=0.3.0",
+    "openai>=1.40.0",
+    "pillow>=10.0.0",
+    "ffmpeg-python>=0.2.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "pyyaml>=6.0",
+    "google-auth-oauthlib>=1.2.0",
+    "google-api-python-client>=2.100.0",
+]
+
+[project.scripts]
+ve-doctor          = "pipeline.doctor:main"
+ve-audio           = "pipeline.generate_audio:main"
+ve-images          = "pipeline.generate_images:main"
+ve-thumbnail       = "pipeline.generate_thumbnail:main"
+ve-assemble        = "pipeline.assemble_video:main"
+ve-qa-images       = "pipeline.qa_images:main"
+ve-publish-shorts  = "pipeline.publish_shorts:main"
+ve-analyze-shorts  = "pipeline.analyze_shorts:main"
+ve-publish-youtube = "pipeline.publish_youtube:main"
+
+[project.optional-dependencies]
+dev = [
+    "black>=24.0.0",
+    "ruff>=0.6.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pipeline", "pipeline.providers"]
+
+[tool.setuptools.package-data]
+pipeline = ["config.toml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
