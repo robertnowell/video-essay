@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "video-essay-marketplace",
+  "description": "Shorts-first → long-form video essay pipeline (one plugin, self-contained marketplace).",
+  "owner": {
+    "name": "Robert Nowell"
+  },
+  "plugins": [
+    {
+      "name": "video-essay",
+      "description": "Three shorts enter, one wins at 24h, becomes a 10-minute long-form. Research, TTS, image gen, caption burn-in, multi-platform publishing, retention-aware judging.",
+      "category": "content",
+      "source": "./"
+    }
+  ]
+}
