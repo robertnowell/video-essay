@@ -18,11 +18,11 @@ Exit 0 = safe to proceed to Stage 5. Exit 2 = fix the reported items first.
 | 5d | Cover render | `GEMINI_API_KEY` |
 | 5e | Caption burn-in | `ZAPCAP_API_KEY` |
 | 7 | Publish shorts (IG/TikTok) | `UPLOADPOST_API_KEY`, `UPLOADPOST_USER` |
-| 7 | Publish shorts (YouTube) | `~/.youtube_token.json` (OAuth, browser flow on first run) |
-| 8 | 24h metrics pull | `UPLOADPOST_API_KEY`, `UPLOADPOST_USER`, `~/.youtube_token.json` |
+| 7 | Publish shorts (YouTube) | `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (first run triggers browser OAuth; token cached in `$CLAUDE_PLUGIN_DATA/.youtube_token.json`) |
+| 8 | 24h metrics pull | `UPLOADPOST_API_KEY`, `UPLOADPOST_USER`, YouTube OAuth token |
 | 10d | TTS narration (long-form) | same as 5b |
 | 10e | Image generation (long-form) | same as 5c |
-| 10g | Publish long-form | `~/.youtube_token.json` |
+| 10g | Publish long-form | `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` |
 
 ---
 
@@ -92,11 +92,22 @@ Exit 0 = safe to proceed to Stage 5. Exit 2 = fix the reported items first.
 
 ## OAuth (YouTube)
 
-### ~/.youtube_token.json
+### GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET
 
-- **Used for:** Stage 7 (short-form YouTube upload), Stage 8 (YouTube Shorts metrics), Stage 10g (long-form upload).
-- **Setup:** first run of `publish_youtube.py` or `publish_shorts.py --platform youtube` triggers the browser OAuth flow. Subsequent runs refresh automatically. No manual key-paste required.
-- **Scope note:** adding new scopes (e.g., `yt-analytics.readonly`) invalidates the token — the next invocation re-prompts.
+- **Used for:** Stage 7 (YouTube Shorts upload), Stage 8 (YouTube Shorts metrics), Stage 10g (long-form upload).
+- **Get them:**
+  1. https://console.cloud.google.com — create a new project (or pick an existing one)
+  2. APIs & Services → Library → enable **YouTube Data API v3** AND **YouTube Analytics API**
+  3. APIs & Services → Credentials → Create Credentials → OAuth client ID → **type: Desktop app**
+  4. Copy the Client ID (format `NNNNNN-xxxx.apps.googleusercontent.com`) and Client Secret (format `GOCSPX-xxxx`)
+- **Persist:**
+  ```sh
+  echo 'export GOOGLE_CLIENT_ID=<paste-here>' >> ~/.zshrc
+  echo 'export GOOGLE_CLIENT_SECRET=<paste-here>' >> ~/.zshrc && source ~/.zshrc
+  ```
+  (Or paste into `/plugin configure video-essay` when installed as a plugin.)
+- **What breaks without them:** YouTube publishing (Stage 7 YT, Stage 10g) and YouTube Shorts metrics (Stage 8 YT). IG + TikTok publishing still works via Upload-Post.
+- **OAuth token cache:** first run triggers a browser OAuth flow; the resulting token is cached at `$CLAUDE_PLUGIN_DATA/.youtube_token.json` (plugin) or `~/.youtube_token.json` (standalone) and refreshes automatically. Adding new scopes invalidates the token — the next invocation re-prompts.
 
 ---
 

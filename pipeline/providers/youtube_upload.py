@@ -54,19 +54,31 @@ def _token_path() -> Path:
 
 TOKEN_PATH = _token_path()
 
-# Embedded OAuth client for desktop app (not secret per Google's docs).
-# Quota project: video-essays-yt (PROJECT_NUMBER_REDACTED).
-_CLIENT_CONFIG = {
-    "installed": {
-        "client_id": "CLIENT_ID_REDACTED.apps.googleusercontent.com",
-        "project_id": "video-essays-yt",
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "token_uri": "https://oauth2.googleapis.com/token",
-        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-        "client_secret": "GOCSPX-REDACTED",
-        "redirect_uris": ["http://localhost"],
+# OAuth client config — user-provided via plugin userConfig → keychain.
+# Each user brings their own GCP project. See references/env_setup.md#google_client_id.
+def _client_config() -> dict:
+    import os as _os
+    client_id = _os.environ.get("GOOGLE_CLIENT_ID", "")
+    client_secret = _os.environ.get("GOOGLE_CLIENT_SECRET", "")
+    if not client_id or not client_secret:
+        print(
+            "error: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set.\n"
+            "  Create an OAuth 2.0 desktop-app client at https://console.cloud.google.com/apis/credentials\n"
+            "  (project must have YouTube Data API v3 + YouTube Analytics API enabled).\n"
+            "  Then re-run `/plugin` to update the userConfig values, or export both vars in ~/.zshrc for standalone use.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    return {
+        "installed": {
+            "client_id": client_id,
+            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+            "client_secret": client_secret,
+            "redirect_uris": ["http://localhost"],
+        }
     }
-}
 
 
 def _token_has_all_scopes() -> bool:
@@ -108,7 +120,7 @@ def get_authenticated_service():
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            flow = InstalledAppFlow.from_client_config(_CLIENT_CONFIG, SCOPES)
+            flow = InstalledAppFlow.from_client_config(_client_config(), SCOPES)
             creds = flow.run_local_server(port=0)
 
         TOKEN_PATH.write_text(creds.to_json())

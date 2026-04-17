@@ -88,9 +88,23 @@ def synthesize(paragraphs: list[str], out_path: Path, voice_override: str | None
     parts_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Generate per-paragraph mp3s to parts_dir.
-    #    Skip-if-exists: if a part file already exists and is non-empty,
-    #    reuse it (do not re-call the API). This makes retries after a
-    #    downstream failure free in credits.
+    #    Content-hash cache: a part file is reused only if its paired
+    #    .sha256 sidecar matches hash(voice_id + model_id + text). When
+    #    the script text changes, the hash changes, the cache invalidates,
+    #    and the paragraph re-renders. Path-only caching (old behavior) let
+    #    stale audio ship after script edits — ep 006 shipped the old C
+    #    narration because parts were reused across a rewrite.
+    import hashlib
+
+    def _content_key(text: str) -> str:
+        h = hashlib.sha256()
+        h.update(voice_id.encode("utf-8"))
+        h.update(b"\x00")
+        h.update(model_id.encode("utf-8"))
+        h.update(b"\x00")
+        h.update(text.encode("utf-8"))
+        return h.hexdigest()
+
     part_paths: list[Path] = []
     part_durations: list[float] = []
     for i, para in enumerate(paragraphs):
@@ -99,8 +113,15 @@ def synthesize(paragraphs: list[str], out_path: Path, voice_override: str | None
 
         part_path = parts_dir / f"p{i + 1:03d}.mp3"
         part_partial = parts_dir / f"p{i + 1:03d}.mp3.partial"
+        hash_path = parts_dir / f"p{i + 1:03d}.sha256"
+        expected_key = _content_key(para)
 
-        if part_path.exists() and part_path.stat().st_size > 0:
+        if (
+            part_path.exists()
+            and part_path.stat().st_size > 0
+            and hash_path.exists()
+            and hash_path.read_text().strip() == expected_key
+        ):
             duration = _ffprobe_duration(part_path)
             part_paths.append(part_path)
             part_durations.append(duration)
@@ -121,6 +142,7 @@ def synthesize(paragraphs: list[str], out_path: Path, voice_override: str | None
             for chunk in stream:
                 f.write(chunk)
         os.replace(part_partial, part_path)
+        hash_path.write_text(expected_key)
 
         duration = _ffprobe_duration(part_path)
         part_paths.append(part_path)

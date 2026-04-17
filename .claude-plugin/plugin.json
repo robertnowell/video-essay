@@ -58,6 +58,20 @@
       "type": "string",
       "sensitive": false,
       "required": true
+    },
+    "GOOGLE_CLIENT_ID": {
+      "title": "Google OAuth Client ID",
+      "description": "OAuth 2.0 Client ID for YouTube uploads (Stage 7 + 10g). Create at https://console.cloud.google.com/apis/credentials (type: Desktop app). GCP project must enable YouTube Data API v3 + YouTube Analytics API. Format: <numbers>-<chars>.apps.googleusercontent.com",
+      "type": "string",
+      "sensitive": false,
+      "required": false
+    },
+    "GOOGLE_CLIENT_SECRET": {
+      "title": "Google OAuth Client Secret",
+      "description": "Paired with GOOGLE_CLIENT_ID. Shown once when you create the OAuth client. Format: GOCSPX-<chars>. Required only if you publish to YouTube.",
+      "type": "string",
+      "sensitive": true,
+      "required": false
     }
   }
 }

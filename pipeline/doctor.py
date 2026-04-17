@@ -87,6 +87,9 @@ def live_validate_key(var: str) -> tuple[bool, str]:
 
     key = os.environ.get(var, "")
     if not key:
+        required = ENV_KEYS.get(var, {}).get("required", True)
+        if not required:
+            return True, f"  ⚠ {var} — not set (optional; skipping live check)"
         return False, f"  ✗ {var} — not set (skipping live check)"
 
     try:

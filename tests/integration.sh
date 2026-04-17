@@ -27,12 +27,12 @@ done
 header "Part 1: Static checks"
 # =============================================================================
 
-python3 - <<'PY' 2>/dev/null && pass "plugin.json: 7 userConfig keys with correct sensitivity flags" || fail "plugin.json"
+python3 - <<'PY' 2>/dev/null && pass "plugin.json: 9 userConfig keys with correct sensitivity flags" || fail "plugin.json"
 import json
 d = json.load(open('/Users/robertnowell/Projects/video-essay-plugin/.claude-plugin/plugin.json'))
-expected = {"EPISODES_DIR", "ZAPCAP_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "UPLOADPOST_API_KEY", "UPLOADPOST_USER"}
+expected = {"EPISODES_DIR", "ZAPCAP_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "UPLOADPOST_API_KEY", "UPLOADPOST_USER", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"}
 assert set(d["userConfig"].keys()) == expected
-sensitive = {"ZAPCAP_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "UPLOADPOST_API_KEY"}
+sensitive = {"ZAPCAP_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "UPLOADPOST_API_KEY", "GOOGLE_CLIENT_SECRET"}
 for k in expected:
     assert d["userConfig"][k].get("sensitive", False) == (k in sensitive), f"{k}"
 PY
@@ -163,15 +163,24 @@ print('ok')
 
 $VENV_PY -c "
 from pipeline.providers.common import check_env, ENV_KEYS
-# All 6 declared keys have metadata
-for k in ['ZAPCAP_API_KEY','ELEVENLABS_API_KEY','OPENAI_API_KEY','GEMINI_API_KEY','UPLOADPOST_API_KEY','UPLOADPOST_USER']:
+# All 8 declared keys have metadata + required field
+for k in ['ZAPCAP_API_KEY','ELEVENLABS_API_KEY','OPENAI_API_KEY','GEMINI_API_KEY','UPLOADPOST_API_KEY','UPLOADPOST_USER','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET']:
     assert k in ENV_KEYS, f'missing from ENV_KEYS: {k}'
-    assert 'dashboard' in ENV_KEYS[k] and 'used_for' in ENV_KEYS[k]
-# check_env returns (bool, str)
+    for field in ('dashboard','used_for','required'):
+        assert field in ENV_KEYS[k], f'{k}: missing {field}'
+# Optional keys don't fail check_env when missing
+import os
+env_before = os.environ.pop('OPENAI_API_KEY', None)
+ok, msg = check_env('OPENAI_API_KEY')
+assert ok and '⚠' in msg, f'optional key should soft-warn: ok={ok} msg={msg}'
+if env_before is not None: os.environ['OPENAI_API_KEY'] = env_before
+# Required keys fail check_env when missing
+env_before = os.environ.pop('ZAPCAP_API_KEY', None)
 ok, msg = check_env('ZAPCAP_API_KEY')
-assert isinstance(ok, bool) and isinstance(msg, str)
+assert not ok, f'required key should hard-fail: ok={ok}'
+if env_before is not None: os.environ['ZAPCAP_API_KEY'] = env_before
 print('ok')
-" 2>&1 | tail -1 | grep -q "^ok$" && pass "ENV_KEYS: all 6 keys have dashboard+used_for metadata; check_env() returns tuple" || fail "ENV_KEYS"
+" 2>&1 | tail -1 | grep -q "^ok$" && pass "ENV_KEYS: all 8 keys have metadata; optional keys soft-warn, required keys hard-fail" || fail "ENV_KEYS"
 
 # =============================================================================
 header "Part 5: Live integration (via installed venv CLI)"

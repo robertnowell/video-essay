@@ -25,30 +25,46 @@ def load_config() -> dict[str, Any]:
 # Per-key setup guidance. Used by require_env() on missing-key errors and by
 # pipeline/doctor.py on preflight. Keep this list in sync with
 # references/env_setup.md and .claude-plugin/plugin.json (Phase B).
-ENV_KEYS: dict[str, dict[str, str]] = {
+ENV_KEYS: dict[str, dict[str, str | bool]] = {
     "ZAPCAP_API_KEY": {
         "dashboard": "https://app.zapcap.ai (Settings → API Keys)",
         "used_for": "Stage 5e — animated caption burn-in for shorts",
+        "required": True,
     },
     "ELEVENLABS_API_KEY": {
         "dashboard": "https://elevenlabs.io (Profile → API Keys)",
         "used_for": "Stage 5b / 10d — TTS narration",
+        "required": True,
     },
     "OPENAI_API_KEY": {
         "dashboard": "https://platform.openai.com/api-keys",
         "used_for": "Stage 5c / 10e — image generation fallback; Stage 5b if tts_provider=openai",
+        "required": False,
     },
     "GEMINI_API_KEY": {
         "dashboard": "https://aistudio.google.com/apikey",
         "used_for": "Stage 5c / 5d / 10e — image + thumbnail generation (default provider)",
+        "required": True,
     },
     "UPLOADPOST_API_KEY": {
         "dashboard": "https://upload-post.com (Account → API Keys)",
         "used_for": "Stage 7 — publish shorts to IG Reels + TikTok; Stage 8 — analytics",
+        "required": True,
     },
     "UPLOADPOST_USER": {
         "dashboard": "n/a — this is your Upload-Post account slug (e.g. 'mktg')",
         "used_for": "Stage 7 / 8 — identifies which Upload-Post account to post as",
+        "required": True,
+    },
+    "GOOGLE_CLIENT_ID": {
+        "dashboard": "https://console.cloud.google.com/apis/credentials (OAuth 2.0 Client IDs → Create → Desktop app)",
+        "used_for": "Stage 7 / 10g — YouTube upload OAuth flow (paired with GOOGLE_CLIENT_SECRET)",
+        "required": False,
+    },
+    "GOOGLE_CLIENT_SECRET": {
+        "dashboard": "https://console.cloud.google.com/apis/credentials (shown once when you create the OAuth 2.0 client)",
+        "used_for": "Stage 7 / 10g — YouTube upload OAuth flow (paired with GOOGLE_CLIENT_ID)",
+        "required": False,
     },
 }
 
@@ -72,10 +88,20 @@ def env_setup_hint(var: str) -> str:
 
 
 def check_env(var: str) -> tuple[bool, str]:
-    """Non-exiting check used by doctor.py. Returns (ok, message)."""
+    """Non-exiting check used by doctor.py. Returns (ok, message).
+
+    For optional keys (ENV_KEYS[var]['required'] == False), missing is
+    reported with ⚠ and ok=True so doctor.py doesn't hard-fail — a user
+    who only produces shorts shouldn't be blocked by missing Google
+    OAuth creds, which are only needed for YouTube publishing.
+    """
     value = os.environ.get(var)
     if value:
         return True, f"  ✓ {var}"
+    info = ENV_KEYS.get(var, {})
+    required = info.get("required", True)
+    if not required:
+        return True, f"  ⚠ {var} — not set (optional; needed only for: {info.get('used_for', 'n/a')})"
     return False, f"  ✗ {env_setup_hint(var).lstrip()}"
 
 

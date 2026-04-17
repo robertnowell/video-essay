@@ -17,7 +17,7 @@ At install, Claude prompts for 7 config values — the paths + API keys the pipe
 - `ffmpeg` + `ffprobe` (`brew install ffmpeg`)
 - Google Chrome or Chromium (headless HTML→PNG rendering)
 - API keys from: [ZapCap](https://app.zapcap.ai), [ElevenLabs](https://elevenlabs.io), [Gemini](https://aistudio.google.com/apikey), [Upload-Post](https://upload-post.com), optionally [OpenAI](https://platform.openai.com/api-keys)
-- A Google account with a YouTube channel (first publish triggers browser OAuth)
+- For YouTube publishing (optional): a [Google Cloud project](https://console.cloud.google.com) with YouTube Data API v3 + YouTube Analytics API enabled, and an OAuth 2.0 Desktop-app client (yields `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`). First publish triggers browser OAuth; token is cached thereafter.
 
 See [`references/env_setup.md`](references/env_setup.md) for the per-key reference.
 
