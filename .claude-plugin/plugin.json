@@ -11,11 +11,11 @@
   "keywords": ["video", "youtube", "tiktok", "shorts", "content-pipeline", "ai"],
   "userConfig": {
     "EPISODES_DIR": {
-      "title": "Episodes directory",
-      "description": "Absolute path where per-episode folders live. Existing users: ~/Projects/video-essays/episodes. Fresh users: ~/video-essays/episodes works. Directory will be created if missing.",
+      "title": "Episodes directory (optional)",
+      "description": "Absolute path where per-episode folders live. Leave blank to use the plugin's default: ~/.claude/plugins/data/video-essay/episodes (per-user, survives plugin updates). Set explicitly if you have existing episodes elsewhere (e.g. ~/Projects/video-essays/episodes). Directory will be created if missing.",
       "type": "string",
       "sensitive": false,
-      "required": true
+      "required": false
     },
     "ZAPCAP_API_KEY": {
       "title": "ZapCap API Key",
@@ -61,17 +61,17 @@
     },
     "GOOGLE_CLIENT_ID": {
       "title": "Google OAuth Client ID",
-      "description": "OAuth 2.0 Client ID for YouTube uploads (Stage 7 + 10g). Create at https://console.cloud.google.com/apis/credentials (type: Desktop app). GCP project must enable YouTube Data API v3 + YouTube Analytics API. Format: <numbers>-<chars>.apps.googleusercontent.com",
+      "description": "OAuth 2.0 Client ID for YouTube uploads (Stage 7 + 10g). Required — the pipeline's terminal stage publishes to YouTube. Create at https://console.cloud.google.com/apis/credentials (type: Desktop app). GCP project must enable YouTube Data API v3 + YouTube Analytics API. Format: <numbers>-<chars>.apps.googleusercontent.com",
       "type": "string",
       "sensitive": false,
-      "required": false
+      "required": true
     },
     "GOOGLE_CLIENT_SECRET": {
       "title": "Google OAuth Client Secret",
-      "description": "Paired with GOOGLE_CLIENT_ID. Shown once when you create the OAuth client. Format: GOCSPX-<chars>. Required only if you publish to YouTube.",
+      "description": "Paired with GOOGLE_CLIENT_ID. Shown once when you create the OAuth client. Format: GOCSPX-<chars>. Required for YouTube publishing (Stage 7 YT Shorts + Stage 10g long-form).",
       "type": "string",
       "sensitive": true,
-      "required": false
+      "required": true
     }
   }
 }

@@ -71,25 +71,30 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
       echo "export GOOGLE_CLIENT_ID=\"${CLAUDE_PLUGIN_OPTION_GOOGLE_CLIENT_ID}\""
     [ -n "${CLAUDE_PLUGIN_OPTION_GOOGLE_CLIENT_SECRET:-}" ] && \
       echo "export GOOGLE_CLIENT_SECRET=\"${CLAUDE_PLUGIN_OPTION_GOOGLE_CLIENT_SECRET}\""
-    [ -n "${CLAUDE_PLUGIN_OPTION_EPISODES_DIR:-}" ] && \
-      echo "export EPISODES_DIR=\"${CLAUDE_PLUGIN_OPTION_EPISODES_DIR}\""
+    # EPISODES_DIR is handled below — resolved with default before export.
     echo "export VE_VENV=\"${VENV_DIR}\""
     echo "export VE_PLUGIN_ROOT=\"${PLUGIN_ROOT}\""
   } >> "$CLAUDE_ENV_FILE"
 fi
 
-# --- 4. Resolve EPISODES_DIR (create if missing, expand tilde) ---
+# --- 4. Resolve EPISODES_DIR (default when blank, expand tilde, create if missing) ---
 EPISODES_DIR_RAW="${CLAUDE_PLUGIN_OPTION_EPISODES_DIR:-}"
-EPISODES_DIR_RESOLVED=""
 EPISODES_MSG=""
-if [ -n "$EPISODES_DIR_RAW" ]; then
-  # expand ~ to $HOME
+if [ -z "$EPISODES_DIR_RAW" ]; then
+  # Default: $CLAUDE_PLUGIN_DATA/episodes — per-user, survives plugin updates.
+  EPISODES_DIR_RESOLVED="$PLUGIN_DATA/episodes"
+  EPISODES_MSG=" (default)"
+else
+  # expand ~ to $HOME for user-provided paths
   EPISODES_DIR_RESOLVED="${EPISODES_DIR_RAW/#\~/$HOME}"
-  if [ ! -d "$EPISODES_DIR_RESOLVED" ]; then
-    mkdir -p "$EPISODES_DIR_RESOLVED" 2>/dev/null || true
-    EPISODES_MSG=" (created)"
-  fi
 fi
+if [ ! -d "$EPISODES_DIR_RESOLVED" ]; then
+  mkdir -p "$EPISODES_DIR_RESOLVED" 2>/dev/null || true
+  EPISODES_MSG="${EPISODES_MSG:+$EPISODES_MSG, }created"
+  [ -z "$EPISODES_MSG" ] && EPISODES_MSG=" (created)"
+fi
+# Write the resolved value to the env file so pipeline scripts see it.
+[ -n "${CLAUDE_ENV_FILE:-}" ] && echo "export EPISODES_DIR=\"$EPISODES_DIR_RESOLVED\"" >> "$CLAUDE_ENV_FILE"
 
 # --- 5. Status line ---
 EP_COUNT=0
