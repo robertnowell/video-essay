@@ -1,6 +1,6 @@
 {
   "name": "video-essay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shorts-first video essay pipeline: three shorts enter, one wins at 24h, becomes a 10-minute long-form. Handles research, TTS, image gen, caption burn-in, multi-platform publishing, and retention-aware judging.",
   "author": {
     "name": "Robert Nowell"
@@ -8,7 +8,14 @@
   "homepage": "https://github.com/robertnowell/video-essay",
   "repository": "https://github.com/robertnowell/video-essay",
   "license": "MIT",
-  "keywords": ["video", "youtube", "tiktok", "shorts", "content-pipeline", "ai"],
+  "keywords": [
+    "video",
+    "youtube",
+    "tiktok",
+    "shorts",
+    "content-pipeline",
+    "ai"
+  ],
   "userConfig": {
     "EPISODES_DIR": {
       "title": "Episodes directory (optional)",

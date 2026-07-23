@@ -30,7 +30,7 @@ for candidate in python3.12 python3.13 python3; do
 done
 
 if [ -z "$PYTHON_BIN" ]; then
-  echo '{"hookSpecificOutput":{"additionalContext":"video-essay ERROR: Python 3.12+ not found. Install via `brew install python@3.12` or pyenv, then restart Claude Code."}}'
+  echo '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"video-essay ERROR: Python 3.12+ not found. Install via `brew install python@3.12` or pyenv, then restart Claude Code."}}'
   exit 0
 fi
 
@@ -44,7 +44,7 @@ if [ "$CURRENT_HASH" != "$CACHED_HASH" ] || [ ! -d "$VENV_DIR/bin" ]; then
   "$PYTHON_BIN" -m venv "$VENV_DIR" 2>/dev/null || true
   "$VENV_DIR/bin/pip" install --quiet --disable-pip-version-check --upgrade pip >/dev/null 2>&1 || true
   "$VENV_DIR/bin/pip" install --quiet --disable-pip-version-check --force-reinstall "$PLUGIN_ROOT" 2>&1 | tail -5 >&2 || {
-    echo '{"hookSpecificOutput":{"additionalContext":"video-essay ERROR: pip install failed. Check Python version and network, then restart."}}'
+    echo '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"video-essay ERROR: pip install failed. Check Python version and network, then restart."}}'
     exit 0
   }
   echo "$CURRENT_HASH" > "$HASH_FILE"
@@ -102,4 +102,4 @@ if [ -n "$EPISODES_DIR_RESOLVED" ] && [ -d "$EPISODES_DIR_RESOLVED" ]; then
   EP_COUNT=$(find "$EPISODES_DIR_RESOLVED" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
 fi
 
-echo "{\"hookSpecificOutput\":{\"additionalContext\":\"video-essay ready: ${EP_COUNT} episodes in ${EPISODES_DIR_RESOLVED:-<unset>}${EPISODES_MSG}. Use /video-essay to start or resume.\"}}"
+echo "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"video-essay ready: ${EP_COUNT} episodes in ${EPISODES_DIR_RESOLVED:-<unset>}${EPISODES_MSG}. Use /video-essay to start or resume.\"}}"
